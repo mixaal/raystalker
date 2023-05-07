@@ -16,6 +16,7 @@ pub struct Game {
     sampling_rate_x: u32,
     sampling_rate_y: u32,
     camera_idx: usize,
+    cameras: Vec<Camera>,
     fps: u32,
     world: World,
 }
@@ -28,6 +29,7 @@ impl Game {
             sampling_rate_x: width,
             sampling_rate_y: height,
             camera_idx: 0,
+            cameras: Vec::new(),
             fps: 60,
             world: World::new(),
         }
@@ -41,12 +43,14 @@ impl Game {
 
         let mut fps_cam = Camera::new(self.width, self.height);
         let mut top_cam = Camera::new(self.width, self.height);
+        fps_cam.bg(0f32, 0f32, 0.1f32);
         top_cam.bg(0f32, 0f32, 0f32);
         top_cam.set_position(0f32, 5f32, 5f32);
         top_cam.set_forward(0f32, -1f32, 0f32);
         top_cam.set_up(0f32, 0f32, 1f32);
 
-        let mut cameras = vec![fps_cam, top_cam];
+        self.cameras.push(fps_cam);
+        self.cameras.push(top_cam);
 
         while playing {
             // reset game state
@@ -64,7 +68,7 @@ impl Game {
                     break 'running;
                 }
                 // clear before drawing
-                let main_cam = &mut cameras[self.camera_idx];
+                let main_cam = &mut self.cameras[self.camera_idx];
 
                 main_cam.clear(&mut canvas);
 
@@ -75,7 +79,7 @@ impl Game {
                     self.sampling_rate_x,
                     self.sampling_rate_y,
                 );
-                // self.world.update();
+                self.world.update();
                 now = Instant::now();
                 sdl_maintain_fps(start, self.fps);
             }
@@ -85,17 +89,43 @@ impl Game {
     fn init(&mut self) {
         self.world.add(Sphere::new(
             0f32,
-            0f32,
+            0.5f32,
             3f32,
             1f32,
-            Material::new(0f32, 1f32, 0f32),
+            Material::new_diffuse(0f32, 1f32, 0f32),
+            false,
         ));
         self.world.add(Sphere::new(
+            0.3f32,
+            -3f32,
             3f32,
-            0f32,
-            10f32,
             1f32,
-            Material::new(1f32, 0f32, 1f32),
+            Material::new_diffuse(1f32, 0f32, 1f32),
+            false,
+        ));
+        self.world.add(Sphere::new(
+            -2f32,
+            0f32,
+            3f32,
+            1f32,
+            Material::new_diffuse(0f32, 0.3f32, 0.5f32),
+            false,
+        ));
+        self.world.add(Sphere::new(
+            0f32,
+            21f32,
+            0f32,
+            20f32,
+            Material::new_diffuse(0f32, 0.7f32, 1f32),
+            false,
+        ));
+        self.world.add(Sphere::new(
+            0f32,
+            -25f32,
+            0f32,
+            20f32,
+            Material::new_emission(1f32, 0.8f32, 0f32, 100f32),
+            true,
         ));
     }
 
@@ -149,8 +179,9 @@ impl Game {
                     keycode: Some(Keycode::P),
                     ..
                 } => {
-                    println!("Pausing Music");
+                    //println!("Pausing Music");
                     // sound_manager.stop_sound(&MUSIC_FILENAME.to_string());
+                    self.cameras[self.camera_idx].toggle_light();
                 }
                 Event::KeyDown {
                     keycode: Some(Keycode::O),

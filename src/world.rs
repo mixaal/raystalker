@@ -20,6 +20,9 @@ impl World {
     pub fn update(&mut self) {
         let vel = Vector3d::new(0.01f32, 0f32, 0f32);
         for s in self.objects.iter_mut() {
+            if s.light_source {
+                continue;
+            }
             s.center.x += vel.x;
             s.center.y += vel.y;
             s.center.z += vel.z;
