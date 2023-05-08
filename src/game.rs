@@ -79,7 +79,7 @@ impl Game {
                     self.sampling_rate_x,
                     self.sampling_rate_y,
                 );
-                self.world.update();
+                // self.world.update();
                 now = Instant::now();
                 sdl_maintain_fps(start, self.fps);
             }

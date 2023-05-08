@@ -139,8 +139,8 @@ impl Camera {
 
         for x in 0..x_point {
             for y in 0..y_point {
-                let mut tx = x as f32 / (x_point - 1) as f32;
-                let mut ty = y as f32 / (y_point - 1) as f32;
+                let tx = x as f32 / (x_point - 1) as f32;
+                let ty = y as f32 / (y_point - 1) as f32;
 
                 // tx -= 0.5f32;
                 // ty -= 0.5f32;
@@ -161,10 +161,17 @@ impl Camera {
 
                 let xx = tx * self.width as f32;
                 let yy = ty * self.height as f32;
+                if xx as i32 == 70 && yy as i32 == 85 {
+                    println!("CATCH!");
+                }
                 let m = self.trace(self.position, dir, world);
                 if m.is_some() {
                     let color = m.unwrap();
                     sdl_set_color(canvas, color.x, color.y, color.z);
+                    sdl_pixel(canvas, xx as i32, yy as i32);
+                }
+                if xx as i32 == 70 && yy as i32 == 85 {
+                    sdl_set_color(canvas, 1f32, 1f32, 1f32);
                     sdl_pixel(canvas, xx as i32, yy as i32);
                 }
             }
@@ -247,8 +254,8 @@ impl Camera {
                 //     println!("ems_s={ems_s}");
                 // }
 
-                //bounce_dir = Self::bounce(dir, normal);
-                bounce_dir = Self::random_hemisphere_direction(normal, &mut self.rng);
+                bounce_dir = Self::bounce(dir, normal);
+                // bounce_dir = Self::random_hemisphere_direction(normal, &mut self.rng);
                 emittedLight.x = emission.x * ems_s;
                 emittedLight.y = emission.y * ems_s;
                 emittedLight.z = emission.z * ems_s;
