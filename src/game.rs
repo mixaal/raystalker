@@ -79,7 +79,7 @@ impl Game {
                     self.sampling_rate_x,
                     self.sampling_rate_y,
                 );
-                // self.world.update();
+                self.world.update();
                 now = Instant::now();
                 sdl_maintain_fps(start, self.fps);
             }
@@ -96,8 +96,8 @@ impl Game {
             false,
         ));
         self.world.add(Sphere::new(
-            0.3f32,
-            -3f32,
+            2.3f32,
+            0.5f32,
             3f32,
             1f32,
             Material::new_diffuse(1f32, 0f32, 1f32),
@@ -108,7 +108,7 @@ impl Game {
             0f32,
             3f32,
             1f32,
-            Material::new_diffuse(0f32, 0.3f32, 0.5f32),
+            Material::new_diffuse(1f32, 0.3f32, 0.5f32),
             false,
         ));
         self.world.add(Sphere::new(
@@ -120,11 +120,11 @@ impl Game {
             false,
         ));
         self.world.add(Sphere::new(
-            0f32,
-            -25f32,
-            0f32,
-            20f32,
-            Material::new_emission(1f32, 0.8f32, 0f32, 100f32),
+            30f32,
+            -5f32,
+            155f32,
+            140f32,
+            Material::new_emission(1f32, 1f32, 1f32, 2f32),
             true,
         ));
     }
