@@ -124,7 +124,7 @@ impl Game {
             -5f32,
             155f32,
             140f32,
-            Material::new_emission(1f32, 1f32, 1f32, 2f32),
+            Material::new_emission(1f32, 1f32, 1f32, 3f32),
             true,
         ));
     }

@@ -9,6 +9,8 @@ use crate::{
     world::World,
 };
 
+const MAX_BOUNCE: u32 = 3;
+const RAYS_TO_FIRE: u32 = 20;
 const DEFAULT_WIDTH: u32 = 1920;
 const DEFAULT_HEIGHT: u32 = 1080;
 const DEG2RAD: f32 = 3.141592653589 / 180.0;
@@ -164,10 +166,21 @@ impl Camera {
                 // if xx as i32 == 110 && yy as i32 == 80 {
                 //     println!("CATCH!");
                 // }
-                let m = self.trace(self.position, dir, world);
-                if m.is_some() {
-                    let color = m.unwrap();
-                    sdl_set_color(canvas, color.x, color.y, color.z);
+                let mut total_light = Vector3d::new(0f32, 0f32, 0f32);
+                let mut have_result = false;
+                let mut income = 0;
+                for _ in 0..RAYS_TO_FIRE {
+                    let m = self.trace(self.position, dir, world);
+                    if m.is_some() {
+                        have_result = true;
+                        let color = m.unwrap();
+                        total_light = total_light + color;
+                        income += 1;
+                    }
+                }
+                if have_result {
+                    total_light = total_light / income as f32;
+                    sdl_set_color(canvas, total_light.x, total_light.y, total_light.z);
                     sdl_pixel(canvas, xx as i32, yy as i32);
                 }
                 // if xx as i32 == 110 && yy as i32 == 80 {
@@ -250,7 +263,7 @@ impl Camera {
         let mut origin_point = origin;
         let mut emittedLight = Vector3d::new(0f32, 0f32, 0f32);
 
-        for o in 0..2 {
+        for o in 0..MAX_BOUNCE {
             let (mat, dst, normal, hit_point, hit) =
                 Self::calculate_intersection(origin_point, bounce_dir, self.far, world);
             if hit && mat.is_some() {
@@ -258,33 +271,28 @@ impl Camera {
                 let color = _m.diffuse;
                 let emission = _m.emission;
                 let ems_s = _m.emission_strength;
-                // if o == 1 && ems_s > 0f32 {
-                //     println!("ems_s={ems_s}");
-                // }
+                origin_point = hit_point;
 
                 // Bounce the ray
-                // bounce_dir = Self::bounce(dir, normal);
+                bounce_dir = Self::bounce(dir, normal);
 
                 // Bounce with random
-                for _ in 0..10 {
-                    bounce_dir = Self::random_hemisphere_direction(normal, &mut self.rng);
+                bounce_dir = Self::random_hemisphere_direction(normal, &mut self.rng);
 
-                    // Modify normal with random shift and bounce
-                    // bounce_dir = Self::bounce(dir, Self::random_normal_shift(normal, &mut self.rng));
-                    origin_point = hit_point;
+                // Modify normal with random shift and bounce
+                // bounce_dir = Self::bounce(dir, Self::random_normal_shift(normal, &mut self.rng));
 
-                    emittedLight.x = emission.x * ems_s;
-                    emittedLight.y = emission.y * ems_s;
-                    emittedLight.z = emission.z * ems_s;
+                emittedLight.x = emission.x * ems_s;
+                emittedLight.y = emission.y * ems_s;
+                emittedLight.z = emission.z * ems_s;
 
-                    lightGathered.x += emittedLight.x * rayColor.x;
-                    lightGathered.y += emittedLight.y * rayColor.y;
-                    lightGathered.z += emittedLight.z * rayColor.z;
+                lightGathered.x += emittedLight.x * rayColor.x;
+                lightGathered.y += emittedLight.y * rayColor.y;
+                lightGathered.z += emittedLight.z * rayColor.z;
 
-                    rayColor.x *= color.x;
-                    rayColor.y *= color.y;
-                    rayColor.z *= color.z;
-                }
+                rayColor.x *= color.x;
+                rayColor.y *= color.y;
+                rayColor.z *= color.z;
 
                 // color_out = Some(lightGathered);
             } else {
@@ -311,7 +319,8 @@ impl Camera {
         if x >= 0f32 {
             return 1f32;
         } else {
-            return 0f32;
+            // return 0f32;
+            return -1f32; // brighter
         }
     }
 
@@ -324,7 +333,8 @@ impl Camera {
 
     fn random_hemisphere_direction(normal: Vector3d<f32>, rng: &mut Rng) -> Vector3d<f32> {
         let dir = rng.random_direction(10);
-        let s = dir.dot(normal).signum();
+        // let s = dir.dot(normal).signum();
+        let s = Self::sgn(dir.dot(normal));
         return dir * s;
     }
 
