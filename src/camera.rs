@@ -235,10 +235,6 @@ impl Camera {
                 let _n = hit_point - sphere_center;
                 let d = _n.norm2().sqrt();
                 let n = Vector3d::new(_n.x / d, _n.y / d, _n.z / d);
-                // let nd = n.norm2().sqrt();
-                // if nd > 1.01f32 {
-                //     panic!("FFFFF: {nd}");
-                // }
                 return (dst, n, hit_point, true);
             }
         }
