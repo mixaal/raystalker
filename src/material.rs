@@ -13,10 +13,10 @@ impl Material {
     pub fn new_diffuse(r: f32, g: f32, b: f32) -> Self {
         Self {
             diffuse: Vector3d::new(r, g, b),
-            // emission: Vector3d::new(0f32, 0f32, 0f32),
-            // emission_strength: 0f32,
-            emission: Vector3d::new(r * COLOR_SCALE, g * COLOR_SCALE, b * COLOR_SCALE),
-            emission_strength: EMS_STRENGTH,
+            emission: Vector3d::new(0f32, 0f32, 0f32),
+            emission_strength: 0f32,
+            // emission: Vector3d::new(r * COLOR_SCALE, g * COLOR_SCALE, b * COLOR_SCALE),
+            // emission_strength: EMS_STRENGTH,
             // emission: Vector3d::new(r * 0.5f32, g * 0.5f32, b * 0.5f32),
             // emission_strength: 0.1f32,
         }
